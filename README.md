@@ -7,15 +7,15 @@ FastAPI, Python, and MongoDB backend for Elevate Realty.
 ```powershell
 py -m pip install -r requirements.txt
 Copy-Item .env.example .env
-py -m uvicorn app:app --reload --host 0.0.0.0 --port 5000
+py -m uvicorn src.app:app --reload --host 0.0.0.0 --port 5000
 ```
 
 Set `MONGODB_URI` and JWT secrets. For local development, start MongoDB locally or use an Atlas connection string. The server seeds the eight supported Hyderabad localities; it does not seed properties or historical market data. `DATABASE_URL` remains supported as a legacy alias.
 
 ## Commands
 
-- `py -m uvicorn app:app --reload --host 0.0.0.0 --port 5000` - development server
-- `py -m compileall -q app.py` - syntax check
+- `py -m uvicorn src.app:app --reload --host 0.0.0.0 --port 5000` - development server
+- `py -m compileall -q src` - syntax check
 - `py -m pytest -q` - run tests
 
 ## API base
@@ -47,7 +47,7 @@ Cloudinary, SMTP, WhatsApp, Google Sheets, CRM, analytics, Turnstile, and AI pro
 
 1. Create a Python web service connected to this repository.
 2. Build command: `pip install -r requirements.txt`
-3. Start command: `uvicorn app:app --host 0.0.0.0 --port $PORT`
+3. Start command: `uvicorn src.app:app --host 0.0.0.0 --port $PORT`
 4. Add `MONGODB_URI`, JWT secrets, `FRONTEND_URL`, and optional integration variables in Render's Environment settings. Do not upload `.env`; production startup requires `MONGODB_URI` if `DATABASE_URL` is not set.
 5. Set the health-check path to `/api/health`.
 6. Configure Atlas network access to allow Render's outbound IP addresses. If the Render service does not have static outbound IPs, use a suitable Atlas network-access strategy and understand its security implications; do not leave broad access enabled unnecessarily.
