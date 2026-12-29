@@ -10,7 +10,7 @@ Copy-Item .env.example .env
 py -m uvicorn src.app:app --reload --host 0.0.0.0 --port 5000
 ```
 
-Set `MONGODB_URI` and JWT secrets. For local development, start MongoDB locally or use an Atlas connection string. The server seeds the eight supported Hyderabad localities; it does not seed properties or historical market data. `DATABASE_URL` remains supported as a legacy alias.
+Set `MONGODB_URI`, `JWT_ACCESS_SECRET`, and `JWT_REFRESH_SECRET`. In production, startup fails if any of these required settings are missing. Use different, randomly generated JWT secrets in production. For local development, start MongoDB locally or use an Atlas connection string. The server seeds the eight supported Hyderabad localities; it does not seed properties or historical market data. `DATABASE_URL` remains supported as a legacy alias.
 
 ## Commands
 
@@ -48,7 +48,7 @@ Cloudinary, SMTP, WhatsApp, Google Sheets, CRM, analytics, Turnstile, and AI pro
 1. Create a Python web service connected to this repository.
 2. Build command: `pip install -r requirements.txt`
 3. Start command: `uvicorn src.app:app --host 0.0.0.0 --port $PORT`
-4. Add `MONGODB_URI`, JWT secrets, `FRONTEND_URL`, and optional integration variables in Render's Environment settings. Do not upload `.env`; production startup requires `MONGODB_URI` if `DATABASE_URL` is not set.
+4. Add `MONGODB_URI`, distinct randomly generated `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values, `FRONTEND_URL`, and optional integration variables in Render's Environment settings. Do not upload `.env`.
 5. Set the health-check path to `/api/health`.
 6. Configure Atlas network access to allow Render's outbound IP addresses. If the Render service does not have static outbound IPs, use a suitable Atlas network-access strategy and understand its security implications; do not leave broad access enabled unnecessarily.
 

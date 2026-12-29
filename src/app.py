@@ -28,8 +28,11 @@ MONGODB_URI = os.getenv("MONGODB_URI") or os.getenv("DATABASE_URL")
 if not MONGODB_URI and NODE_ENV != "production":
     MONGODB_URI = "mongodb://127.0.0.1:27017/elevate_realty"
 
-ACCESS_SECRET = os.getenv("JWT_ACCESS_SECRET", "development-access-secret-change-me")
-REFRESH_SECRET = os.getenv("JWT_REFRESH_SECRET", "development-refresh-secret-change-me")
+ACCESS_SECRET = os.getenv("JWT_ACCESS_SECRET", "")
+REFRESH_SECRET = os.getenv("JWT_REFRESH_SECRET", "")
+if NODE_ENV != "production":
+    ACCESS_SECRET = ACCESS_SECRET or "development-access-secret-change-me"
+    REFRESH_SECRET = REFRESH_SECRET or "development-refresh-secret-change-me"
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
 mongo_client: Optional[AsyncIOMotorClient] = None
@@ -72,6 +75,17 @@ async def db_collection(name: str):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global mongo_client, db
+    if NODE_ENV == "production":
+        missing = [
+            name for name, value in (
+                ("MONGODB_URI", MONGODB_URI),
+                ("JWT_ACCESS_SECRET", ACCESS_SECRET),
+                ("JWT_REFRESH_SECRET", REFRESH_SECRET),
+            )
+            if not value
+        ]
+        if missing:
+            raise RuntimeError(f"Missing required production environment variables: {', '.join(missing)}")
     if not MONGODB_URI:
         yield
         return
@@ -133,6 +147,10 @@ def refresh_token(user: dict) -> str:
     return jwt.encode({"sub": str(user["_id"]), "role": user["role"], "exp": datetime.now(timezone.utc) + timedelta(days=7)}, REFRESH_SECRET, algorithm="HS256")
 
 
+def public_user(user: dict) -> dict:
+    return {key: value for key, value in user.items() if key != "passwordHash"}
+
+
 async def get_current_user(request: Request) -> dict:
     bearer = request.headers.get("Authorization")
     token = bearer.removeprefix("Bearer ").strip() if bearer and bearer.startswith("Bearer ") else request.cookies.get("accessToken")
@@ -147,7 +165,7 @@ async def get_current_user(request: Request) -> dict:
     if not user or not user.get("isActive", True):
         api_error(401, "Invalid access token", "INVALID_TOKEN")
     user["_id"] = str(user["_id"])
-    return user
+    return public_user(user)
 
 
 def require_roles(*roles: str):
