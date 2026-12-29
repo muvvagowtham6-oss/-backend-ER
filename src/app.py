@@ -90,7 +90,7 @@ async def lifespan(app: FastAPI):
         yield
         return
     mongo_client = AsyncIOMotorClient(MONGODB_URI, maxPoolSize=50 if NODE_ENV == "production" else 10)
-    db = mongo_client.get_default_database()
+    db = mongo_client.get_default_database("elevate_realty")
     try:
         await mongo_client.admin.command("ping")
     except Exception:
