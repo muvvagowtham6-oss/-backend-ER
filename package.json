@@ -3,11 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js",
-    "test": "vitest run",
-    "postinstall": "npm run build"
+    "dev": "py -m uvicorn app:app --reload --host 0.0.0.0 --port 5000",
+    "build": "py -m compileall -q app.py",
+    "start": "py -m uvicorn app:app --host 0.0.0.0 --port 5000",
+    "test": "py -m pytest -q"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
